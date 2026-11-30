@@ -63,7 +63,7 @@ fi
 dns="$(tailscale status --json | python3 -c 'import json,sys; print(json.load(sys.stdin)["Self"]["DNSName"].rstrip("."))')"
 echo
 echo "Done. On the Proxmox host, register the target with the monitoring stack:"
-echo "  curl -fsSL https://codeload.github.com/Marcel-B/Tonwerk-AI/tar.gz/main | tar -xz --strip-components=2 -C /root Tonwerk-AI-main/deploy/monitoring"
+echo "  curl -fsSL https://gitea.idsrv.info/Marcel/monitoring/archive/main.tar.gz | tar -xz -C /root"
 echo "  APP_TARGETS=\"identity=$dns:9464\" /root/monitoring/proxmox-lxc.sh"
 echo "The backup value appears after the next successful backup (tonight, or now: identity-backup)."
 INNER
