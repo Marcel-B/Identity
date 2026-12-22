@@ -1,6 +1,7 @@
 using System.Security.Cryptography.X509Certificates;
 using System.Text.Encodings.Web;
 using System.Text.Unicode;
+using Identity.Server.Api;
 using Identity.Server.Data;
 using Identity.Server.Monitoring;
 using Identity.Server.Options;
@@ -22,6 +23,7 @@ builder.AddMonitoring();
 var serverOptions = configuration.GetSection(ServerOptions.SectionName).Get<ServerOptions>() ?? new();
 var keyOptions = configuration.GetSection(KeyOptions.SectionName).Get<KeyOptions>() ?? new();
 var externalProviders = configuration.GetSection(ExternalProviderOptions.SectionName).Get<ExternalProviderOptions>() ?? new();
+var clientApiKeyHash = ClientApi.KeyHash(configuration.GetSection(ClientApiOptions.SectionName).Get<ClientApiOptions>() ?? new());
 var emailOptions = configuration.GetSection(EmailOptions.SectionName).Get<EmailOptions>() ?? new();
 
 builder.Services.Configure<ServerOptions>(configuration.GetSection(ServerOptions.SectionName));
@@ -261,6 +263,7 @@ builder.Services.AddAuthorizationBuilder()
 builder.Services.Configure<WebEncoderOptions>(options => options.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));
 
 builder.Services.AddControllersWithViews();
+builder.Services.AddClientApi();
 builder.Services.AddRazorPages(options =>
 {
     options.Conventions.AuthorizeFolder("/Account/Manage");
@@ -325,6 +328,11 @@ app.UseAuthorization();
 
 app.MapControllers();
 app.MapRazorPages();
+if (clientApiKeyHash is not null)
+{
+    app.MapClientApi(clientApiKeyHash);
+}
+
 app.MapHealthChecks("/health");
 app.MapMetrics();
 

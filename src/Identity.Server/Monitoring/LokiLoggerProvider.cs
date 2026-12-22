@@ -31,7 +31,8 @@ public sealed class LokiLoggerProvider(LokiLogQueue queue, TimeProvider time) : 
             || category.StartsWith("OpenIddict.Client", StringComparison.Ordinal) => "external",
         _ when category.StartsWith("Identity.Server.Controllers.AuthorizationController", StringComparison.Ordinal)
             || category.StartsWith("OpenIddict", StringComparison.Ordinal) => "oidc",
-        _ when category.StartsWith("Identity.Server.Pages.Admin", StringComparison.Ordinal) => "admin",
+        _ when category.StartsWith("Identity.Server.Pages.Admin", StringComparison.Ordinal)
+            || category.StartsWith("Identity.Server.Api.ClientApi", StringComparison.Ordinal) => "admin",
         _ when category.StartsWith("Identity.Server.Pages.Account", StringComparison.Ordinal)
             || category.StartsWith("Identity.Server.Controllers.PasskeyController", StringComparison.Ordinal)
             || category.StartsWith("Microsoft.AspNetCore.Identity", StringComparison.Ordinal) => "account",

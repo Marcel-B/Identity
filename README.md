@@ -58,6 +58,7 @@ Alle Einstellungen gehen auch als Umgebungsvariablen, z.B. `Server__Issuer` oder
 | `Monitoring` | `MetricsPort` (Standard `9464`, einziger Port für `/metrics`, `0` schaltet ab), `Loki:Url` (Logs an Loki, leer heißt aus), `Loki:Host`, `BackupStampFile`, siehe [Überwachung](#überwachung) |
 | `Keys` | Zertifikate für Signatur und Verschlüsselung (siehe unten) |
 | `Seed` | Erster Admin, Rollen, Scopes und Clients. Wird nur angelegt, wenn es fehlt; Änderungen aus der Verwaltung bleiben erhalten |
+| `ClientApi` | `KeyHash`: SHA-256 des Keys für die [Client-API](#client-api). Leer (Standard) heißt: Die API gibt es nicht |
 | `ExternalProviders` | `GitHub`, `Google`, `Microsoft` mit `ClientId`/`ClientSecret` (Microsoft zusätzlich `Tenant`). Ein Anbieter ist aktiv, sobald er eine Client-ID hat |
 | `Email` | SMTP (`Host`, `Port`, `UseStartTls`, `UserName`, `Password`, `From`). Ohne Host werden Mails nur geloggt |
 
@@ -76,6 +77,29 @@ Ein Client im Seed:
   "PostLogoutRedirectUris": [ "https://app.example/signout-callback-oidc" ],
   "Scopes": [ "demo-api" ]
 }
+```
+
+### Client-API
+
+Über `/api/admin/clients` listet ein Agent Clients auf (`GET`) und legt neue an (`POST`). Gedacht ist sie nur für den Vault der Plattform ([ADR-0022](https://gitea.idsrv.info/Marcel/plattform/src/branch/main/docs/adr/0022-agenten-legen-clients-ueber-den-vault-an.md)): Dort liegt der Key, und jedes Anlegen braucht einen Fingerabdruck. Ändern und Löschen, Benutzer, Rollen und Scopes gehen weiter nur auf den Admin-Seiten.
+
+```json
+{
+  "clientId": "pi",
+  "displayName": "pi",
+  "redirectUris": [ "http://127.0.0.1:8766/callback" ],
+  "scopes": [ "vault-o-mat-api" ],
+  "refreshToken": true
+}
+```
+
+Alle Felder sind Pflicht, unbekannte werden abgelehnt. Die Clients sind immer öffentlich (kein Secret), brauchen PKCE und die Zustimmung des Benutzers im Browser; Rücksprungadressen gehen nur auf `127.0.0.1`, `[::1]` oder `localhost` mit festem Port. Vertrauliche Clients und Apps mit eigenem URL-Schema legt man auf den Admin-Seiten an. Beschreibung: `/openapi/v1.json`, solange die API an ist.
+
+Einschalten: einen langen zufälligen Key erzeugen, ihn im Vault hinterlegen (Kopfzeile `X-Api-Key`) und nur seinen Hash hier eintragen, als `ClientApi__KeyHash`:
+
+```bash
+key="$(openssl rand -hex 32)"
+printf %s "$key" | sha256sum   # der Hash für ClientApi__KeyHash
 ```
 
 ### Schlüssel für den Betrieb

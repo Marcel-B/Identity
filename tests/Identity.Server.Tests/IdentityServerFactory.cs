@@ -1,4 +1,6 @@
 using System.Collections.Concurrent;
+using System.Security.Cryptography;
+using System.Text;
 using Identity.Server.Services;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -20,6 +22,8 @@ public sealed class IdentityServerFactory : WebApplicationFactory<Program>, IAsy
     public const string AdminEmail = "admin@example.com";
     public const string AdminPassword = "Admin12345!";
     public const string ClientSecret = "test-secret";
+    /// <summary>Key of the client API; the server only gets its hash.</summary>
+    public const string ClientApiKey = "test-client-api-key";
     public const string SpaOrigin = "https://spa.example";
 
     /// <summary>An MCP server URL listed under the mcp-api scope, as a resource indicator.</summary>
@@ -70,6 +74,7 @@ public sealed class IdentityServerFactory : WebApplicationFactory<Program>, IAsy
             ["Server:RequireHttps"] = "false",
             ["Server:RequireConfirmedEmail"] = "true",
             ["Server:CorsOrigins:0"] = SpaOrigin,
+            ["ClientApi:KeyHash"] = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(ClientApiKey))),
             ["Monitoring:MetricsPort"] = MetricsPort.ToString(System.Globalization.CultureInfo.InvariantCulture),
             ["Monitoring:BackupStampFile"] = BackupStampPath,
             ["Monitoring:CountsCacheTime"] = "00:00:00",
