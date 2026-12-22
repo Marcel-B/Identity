@@ -1,3 +1,4 @@
+using Identity.Server.Api;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using OpenIddict.Abstractions;
 using static OpenIddict.Abstractions.OpenIddictConstants;
@@ -8,7 +9,7 @@ public sealed class IndexModel(IOpenIddictApplicationManager applicationManager)
 {
     public IReadOnlyList<ClientRow> Clients { get; private set; } = [];
 
-    public sealed record ClientRow(string Id, string ClientId, string? DisplayName, string? ClientType, IReadOnlyList<string> GrantTypes);
+    public sealed record ClientRow(string Id, string ClientId, string? DisplayName, string? ClientType, IReadOnlyList<string> GrantTypes, bool CreatedByApi);
 
     public async Task OnGetAsync()
     {
@@ -23,7 +24,8 @@ public sealed class IndexModel(IOpenIddictApplicationManager applicationManager)
                 await applicationManager.GetClientTypeAsync(application),
                 [.. permissions
                     .Where(permission => permission.StartsWith(Permissions.Prefixes.GrantType, StringComparison.Ordinal))
-                    .Select(permission => permission[Permissions.Prefixes.GrantType.Length..])]));
+                    .Select(permission => permission[Permissions.Prefixes.GrantType.Length..])],
+                await ClientApi.IsCreatedByApiAsync(applicationManager, application)));
         }
 
         Clients = [.. rows.OrderBy(row => row.ClientId, StringComparer.Ordinal)];
